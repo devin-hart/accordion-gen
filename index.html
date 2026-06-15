@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Minimalist FAQ Accordion Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- Left Column: Editor & Control Panel -->
+      <aside class="editor-pane">
+        <header class="editor-header">
+          <div class="brand">
+            <div class="logo-glow"></div>
+            <h1>FAQ Generator</h1>
+          </div>
+          <p class="subtitle">
+            Create and customize interactive accordions with visual formatting.
+          </p>
+          <div class="header-actions">
+            <button
+              id="btn-clear-session"
+              class="btn btn-secondary btn-sm"
+              title="Clear all items and start fresh"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6"
+                />
+              </svg>
+              Reset Session
+            </button>
+          </div>
+        </header>
+
+        <div class="editor-content">
+          <div class="global-options">
+            <label class="global-checkbox-label">
+              <input type="checkbox" id="chk-all-open" />
+              <span>Open all items by default</span>
+            </label>
+          </div>
+
+          <div id="items-list" class="items-list">
+            <!-- Accordion items will be generated dynamically here -->
+          </div>
+
+          <button id="btn-add-item" class="btn btn-add">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Add Accordion Item
+          </button>
+        </div>
+
+        <footer class="editor-footer">
+          <button
+            id="btn-generate"
+            class="btn btn-primary btn-generate"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+            Generate Code
+          </button>
+        </footer>
+      </aside>
+
+      <!-- Right Column: Live Interactive Preview -->
+      <main class="preview-pane">
+        <div class="preview-header">
+          <div class="preview-title">
+            <span class="pulse-dot"></span>
+            <h2>Live Interactive Preview</h2>
+          </div>
+          <div class="device-selectors">
+            <button
+              class="device-btn active"
+              data-device="desktop"
+              title="Desktop view"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+            </button>
+            <button class="device-btn" data-device="tablet" title="Tablet view">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="4" y="2" width="16" height="20" rx="2" ry="2" />
+                <line x1="12" y1="18" x2="12" y2="18" />
+              </svg>
+            </button>
+            <button class="device-btn" data-device="mobile" title="Mobile view">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+                <line x1="12" y1="18" x2="12" y2="18" />
+              </svg>
+            </button>
+          </div>
+          <span class="preview-badge">faq.html rendering</span>
+        </div>
+
+        <div class="preview-viewport-wrapper">
+          <div class="preview-device desktop">
+            <div class="device-chrome">
+              <div class="chrome-dot red"></div>
+              <div class="chrome-dot yellow"></div>
+              <div class="chrome-dot green"></div>
+              <div class="chrome-address">localhost:3000/faq.html</div>
+            </div>
+
+            <div class="preview-content-area">
+              <!-- The exact generated output structure is rendered here live -->
+              <section id="faq">
+                <!-- Rendered via JS -->
+              </section>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Bottom Slider: Generated Code Drawer -->
+    <dialog id="code-drawer">
+      <div class="drawer-container">
+        <header class="drawer-header">
+          <div class="drawer-title-group">
+            <h3>Generated Output Code</h3>
+            <p class="drawer-subtitle">
+              Copy this HTML and paste it into your Zeta blank canvas.
+            </p>
+          </div>
+          <div class="drawer-actions">
+            <button id="btn-copy-code" class="btn btn-primary btn-sm">
+              <svg
+                class="copy-icon"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path
+                  d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+                ></path>
+              </svg>
+              <svg
+                class="check-icon hidden"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span id="copy-btn-text">Copy Code</span>
+            </button>
+            <button
+              id="btn-close-drawer"
+              class="btn btn-secondary btn-icon"
+              aria-label="Close panel"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="drawer-content">
+          <div class="code-container">
+            <div class="line-numbers"></div>
+            <div class="code-wrapper">
+              <pre><code id="code-output"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Reusable Custom Confirmation/Alert Modal -->
+    <dialog id="confirm-dialog">
+      <div class="dialog-container">
+        <header class="dialog-header">
+          <div class="dialog-title-group">
+            <h3 id="confirm-title">Confirm Action</h3>
+            <p id="confirm-subtitle" class="dialog-subtitle">Action confirmation required</p>
+          </div>
+        </header>
+        <div class="dialog-content">
+          <p id="confirm-message">Are you sure you want to proceed?</p>
+        </div>
+        <footer class="dialog-footer">
+          <button id="btn-confirm-cancel" class="btn btn-secondary btn-sm">Cancel</button>
+          <button id="btn-confirm-submit" class="btn btn-primary btn-sm">Confirm</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
