@@ -23,6 +23,7 @@ const DEFAULT_ITEMS = [
 ];
 
 // Embedded FAQ assets (matching faq.html template exactly)
+// KEEP IN SYNC WITH: #faq original styles in style.css to prevent drift
 const TEMPLATE_STYLE = `<style>
   #faq details {
     border: 1px solid #ddd;
@@ -104,13 +105,25 @@ const TEMPLATE_STYLE = `<style>
   #faq li {
     margin-bottom: 5px;
   }
+
+  #faq p {
+    margin-bottom: 10px;
+  }
+
+  #faq p:last-child {
+    margin-bottom: 0;
+  }
 </style>`;
 
 const TEMPLATE_SCRIPT = `<script>
   document.querySelectorAll("#faq details").forEach((el) => {
     const summary = el.querySelector("summary");
+    summary.setAttribute("aria-expanded", el.open ? "true" : "false");
+    
     summary.addEventListener("click", (e) => {
       e.preventDefault();
+      const willOpen = !el.open;
+      summary.setAttribute("aria-expanded", willOpen ? "true" : "false");
       if (el.open) {
         el.classList.remove("is-open");
         setTimeout(() => {
@@ -141,12 +154,19 @@ const copyBtnText = document.getElementById('copy-btn-text');
 const previewFaqSection = document.getElementById('faq');
 
 const chkAllOpen = document.getElementById('chk-all-open');
+const chkFaqSchema = document.getElementById('chk-faq-schema');
 const previewDevice = document.querySelector('.preview-device');
 const deviceBtns = document.querySelectorAll('.device-btn');
 
 // Initialize application
 function init() {
   loadSession();
+  
+  if (chkFaqSchema) {
+    const schemaEnabled = localStorage.getItem('faq-generator-schema-enabled') !== 'false';
+    chkFaqSchema.checked = schemaEnabled;
+  }
+  
   renderEditor();
   renderPreview();
   setupEventListeners();
@@ -328,6 +348,7 @@ function renderEditor() {
       const cmd = button.dataset.command;
       richTextarea.focus();
       
+      // Note: document.execCommand is deprecated, but remains the standard API for simple vanilla contenteditable editing toolbar actions in modern browsers.
       if (cmd === 'createLink') {
         const url = prompt('Enter the Link URL:');
         if (url) {
@@ -362,7 +383,7 @@ function renderEditor() {
       moveItem(index, index + 1);
     });
     card.querySelector('.btn-delete').addEventListener('click', () => {
-      deleteItem(index, card);
+      deleteItem(item.id, card);
     });
     
     // Toggle draggable state based on mouse hover/interaction over the header handle
@@ -417,7 +438,7 @@ function moveItem(fromIndex, toIndex) {
 }
 
 // Delete item from state array (triggers smooth CSS height-collapse animation first)
-function deleteItem(index, cardEl) {
+function deleteItem(id, cardEl) {
   showCustomDialog({
     title: 'Delete Accordion Item',
     message: 'Are you sure you want to delete this accordion item? This action will remove the card and update the preview.'
@@ -426,20 +447,23 @@ function deleteItem(index, cardEl) {
       if (cardEl) {
         cardEl.classList.add('removing');
         setTimeout(() => {
-          performDeletion(index);
+          performDeletion(id);
         }, 250);
       } else {
-        performDeletion(index);
+        performDeletion(id);
       }
     }
   });
 }
 
-function performDeletion(index) {
-  items.splice(index, 1);
-  saveSession();
-  renderEditor();
-  renderPreview();
+function performDeletion(id) {
+  const index = items.findIndex(item => item.id === id);
+  if (index !== -1) {
+    items.splice(index, 1);
+    saveSession();
+    renderEditor();
+    renderPreview();
+  }
 }
 
 // Render the preview accordion elements
@@ -526,11 +550,14 @@ function renderPreview() {
 function animatePreviewItem(itemId, shouldOpen) {
   const el = previewFaqSection.querySelector(`details[data-id="${itemId}"]`);
   if (!el) return;
+  const summary = el.querySelector("summary");
   if (shouldOpen && !el.open) {
     el.open = true;
+    if (summary) summary.setAttribute("aria-expanded", "true");
     requestAnimationFrame(() => el.classList.add('is-open'));
   } else if (!shouldOpen && el.open) {
     el.classList.remove('is-open');
+    if (summary) summary.setAttribute("aria-expanded", "false");
     setTimeout(() => { el.open = false; }, 300);
   }
 }
@@ -539,8 +566,14 @@ function animatePreviewItem(itemId, shouldOpen) {
 function bindAccordionTransitions() {
   previewFaqSection.querySelectorAll("details").forEach((el) => {
     const summary = el.querySelector("summary");
+    if (summary) {
+      summary.setAttribute("aria-expanded", el.open ? "true" : "false");
+    }
+    
     summary.addEventListener("click", (e) => {
       e.preventDefault();
+      const willOpen = !el.open;
+      if (summary) summary.setAttribute("aria-expanded", willOpen ? "true" : "false");
       if (el.open) {
         el.classList.remove("is-open");
         setTimeout(() => {
@@ -581,6 +614,14 @@ function syncDragOrder() {
   renderPreview();
 }
 
+// Sync items array order during dragover to update visual preview (without expensive disk writes)
+function syncDragOrderPreview() {
+  const cards = [...itemsList.querySelectorAll('.item-card')];
+  const newOrder = cards.map(c => items.find(i => i.id === c.dataset.id)).filter(Boolean);
+  items = newOrder;
+  renderPreview();
+}
+
 // Setup event listeners for overall editor actions
 function setupEventListeners() {
   // Drag & drop container re-order handler
@@ -601,12 +642,12 @@ function setupEventListeners() {
     if (nextSibling) {
       if (draggingElement.nextSibling !== nextSibling) {
         itemsList.insertBefore(draggingElement, nextSibling);
-        syncDragOrder();
+        syncDragOrderPreview();
       }
     } else {
       if (itemsList.lastElementChild !== draggingElement) {
         itemsList.appendChild(draggingElement);
-        syncDragOrder();
+        syncDragOrderPreview();
       }
     }
   });
@@ -618,6 +659,15 @@ function setupEventListeners() {
     renderEditor();
     items.forEach(item => animatePreviewItem(item.id, val));
   });
+
+  if (chkFaqSchema) {
+    chkFaqSchema.addEventListener('change', () => {
+      localStorage.setItem('faq-generator-schema-enabled', chkFaqSchema.checked);
+      if (codeDrawer && codeDrawer.open) {
+        generateOutputCode();
+      }
+    });
+  }
 
   btnAddItem.addEventListener('click', () => {
     const newItem = {
@@ -721,6 +771,24 @@ ${formattedContent}
   </details>\n\n`;
   });
 
+  let schemaScript = '';
+  if (chkFaqSchema && chkFaqSchema.checked && items.length > 0) {
+    const faqSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      'mainEntity': items.map((item) => ({
+        '@type': 'Question',
+        'name': item.summary || '',
+        'acceptedAnswer': {
+          '@type': 'Answer',
+          'text': item.content || ''
+        }
+      }))
+    };
+    const schemaJSON = JSON.stringify(faqSchema, null, 2).replace(/</g, '\\u003c');
+    schemaScript = `\n\n<script type="application/ld+json">\n${schemaJSON}\n</script>`;
+  }
+
   // Constructing full static single-file HTML output structure
   const outputCode = `${TEMPLATE_STYLE}
 
@@ -728,7 +796,7 @@ ${formattedContent}
 ${sectionsHTML.trimEnd()}
 </section>
 
-${TEMPLATE_SCRIPT}`;
+${TEMPLATE_SCRIPT}${schemaScript}`;
 
   codeOutput.textContent = outputCode;
 
@@ -779,7 +847,7 @@ function showCustomDialog({ title, message, type = 'confirm', confirmText = 'Con
       btnSubmit.className = isDestructive ? 'btn btn-destructive btn-sm' : 'btn btn-primary btn-sm';
     }
     
-    messageEl.innerHTML = message;
+    messageEl.textContent = message;
     
     const cleanup = (value) => {
       btnSubmit.replaceWith(btnSubmit.cloneNode(true));

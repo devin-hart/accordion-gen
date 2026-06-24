@@ -16,7 +16,6 @@
   
   --text-primary: #0f172a;   /* Slate dark text */
   --text-muted: #64748b;     /* Slate grey muted text */
-  --text-dark: #0f172a;
   
   --accent: #3b82f6;         /* Royal blue primary accent */
   --accent-glow: rgba(59, 130, 246, 0.2);
@@ -186,6 +185,17 @@ body {
   transform: translateY(0);
 }
 
+.btn-success {
+  background: #10b981;
+  border-color: #10b981;
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.btn-success:hover {
+  background: #059669;
+  border-color: #059669;
+}
+
 .btn-secondary {
   background: var(--bg-card);
   border-color: var(--border-color);
@@ -243,6 +253,9 @@ body {
   border-radius: var(--radius-md);
   padding: 10px 14px;
   box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .global-checkbox-label {
@@ -651,7 +664,7 @@ body {
   flex-direction: column;
   overflow: hidden;
   border: 1px solid rgba(0, 0, 0, 0.05);
-  color: var(--text-dark);
+  color: var(--text-primary);
   transition: max-width var(--transition-slow);
 }
 
@@ -732,12 +745,6 @@ dialog[open]::backdrop {
   }
 }
 
-/* HTML Import Dialog Modal Specific Styling */
-dialog#import-dialog {
-  width: 480px;
-  padding: 0;
-}
-
 dialog#confirm-dialog {
   width: 420px;
   padding: 0;
@@ -783,30 +790,12 @@ dialog#confirm-dialog {
   padding: 24px;
 }
 
-.dialog-content textarea {
-  width: 100%;
-  height: 180px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 12px;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  outline: none;
-  resize: none;
-  background: var(--bg-sidebar);
-  color: var(--text-primary);
-  transition: all var(--transition-fast);
-}
-.dialog-content textarea:focus {
-  border-color: var(--border-focus);
-  background: #ffffff;
-}
-
 .dialog-footer {
   padding: 16px 24px;
   border-top: 1px solid var(--border-color);
   display: flex;
   justify-content: flex-end;
+  gap: 12px;
   background: var(--bg-sidebar);
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
@@ -992,9 +981,10 @@ dialog#code-drawer[open] {
   }
 }
 
-/* ==========================================
+/* ==========================================================
    FAQ TEMPLATE ORIGINAL STYLES FOR PREVIEW 
-   ========================================== */
+   KEEP IN SYNC WITH: TEMPLATE_STYLE string in app.js
+   ========================================================== */
 #faq {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: #333333;
@@ -1080,9 +1070,9 @@ dialog#code-drawer[open] {
 #faq li {
   margin-bottom: 5px;
 }
-p {
+#faq p {
   margin-bottom: 10px;
 }
-p:last-child {
+#faq p:last-child {
   margin-bottom: 0;
 }
